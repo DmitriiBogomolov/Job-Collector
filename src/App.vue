@@ -2,14 +2,18 @@
   <div class="app">
     <aside class="sidebar">
       <div class="sidebar-header">
-        <h2>HHParse</h2>
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 261.76 226.69" xmlns="http://www.w3.org/2000/svg">
+            <path d="M161.096.001l-30.225 52.351L100.647.001H-.005l130.877 226.688L261.749.001z" fill="#41b883"/>
+            <path d="M161.096.001l-30.225 52.351L100.647.001H52.346l78.526 136.01L209.398.001z" fill="#34495e"/>
+          </svg>
+        </div>
       </div>
       <Menu :model="menuItems" class="sidebar-menu" />
     </aside>
     
     <div class="main-content">
       <div class="top-bar">
-        <h1 class="page-title">{{ currentPageTitle }}</h1>
       </div>
       
       <main class="container">
@@ -85,9 +89,17 @@ const navigateTo = (path) => {
   border-bottom: 1px solid var(--surface-border);
 }
 
-.sidebar-header h2 {
-  margin: 0;
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.logo-text {
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--primary-color);
+  margin: 0;
 }
 
 .sidebar-menu {

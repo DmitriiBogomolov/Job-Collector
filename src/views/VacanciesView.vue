@@ -3,7 +3,6 @@
     <div class="page-header">
       <h1>Вакансии</h1>
       <div class="header-actions">
-        <Button label="Добавить поиск" icon="pi pi-plus" class="mr-2" />
         <Button label="Обновить все" icon="pi pi-refresh" outlined />
       </div>
     </div>
@@ -57,7 +56,14 @@
               
               <div class="description-section">
                 <p class="description">{{ vacancy.description }}</p>
-                <Button label="Подробнее" icon="pi pi-arrow-right" text size="small" />
+                <Button 
+                  :label="vacancy.showFullDescription ? 'Скрыть описание' : 'Подробнее'" 
+                  :icon="vacancy.showFullDescription ? 'pi pi-chevron-up' : 'pi pi-chevron-down'" 
+                  text 
+                  size="small" 
+                  @click="toggleFullDescription(vacancy.id)"
+                  class="description-toggle-btn"
+                />
               </div>
             </div>
 
@@ -75,15 +81,15 @@
                     <span class="update-date">{{ update.date }}</span>
                   </div>
                 </div>
-                <Button label="Обновить" icon="pi pi-refresh" size="small" outlined />
+               
               </div>
               
               <div class="employer-info">
                 <h4>Работодатель:</h4>
                 <p class="employer-name">{{ vacancy.employer.name }}</p>
+                <p class="employer-address">{{ vacancy.employer.address }}</p>
                 <div class="employer-rating">
-                  <Rating :modelValue="vacancy.employer.rating" :readonly="true" :stars="5" />
-                  <span class="rating-text">{{ vacancy.employer.rating }}/5</span>
+                  <span class="rating-text">Рейтинг: {{ vacancy.employer.rating }}/5</span>
                 </div>
               </div>
             </div>
@@ -91,7 +97,7 @@
             <!-- Блок 4: Действия пользователя -->
             <div class="block block-4">
               <div class="user-rating">
-                <h4>Моя оценка:</h4>
+                <h4>Моя оценка вакансии:</h4>
                 <Rating 
                   :modelValue="vacancy.userRating" 
                   @update:modelValue="updateUserRating(vacancy.id, $event)"
@@ -134,6 +140,24 @@
               </div>
             </div>
           </div>
+          
+          <!-- Полное описание вакансии -->
+          <div v-if="vacancy.showFullDescription" class="full-description">
+            <div class="description-header">
+              <h3>Описание вакансии</h3>
+            </div>
+            <div class="description-content">
+              <div v-html="vacancy.fullDescription"></div>
+            </div>
+            <div class="description-footer">
+              <Button 
+                label="Скрыть описание" 
+                icon="pi pi-chevron-up" 
+                outlined 
+                @click="toggleFullDescription(vacancy.id)"
+              />
+            </div>
+          </div>
         </template>
       </Card>
     </div>
@@ -162,6 +186,46 @@ const vacancies = ref([
     publishedDate: 'Вакансия опубликована 16.09.2025',
     skills: ['Python', 'Django', 'FastAPI', 'PostgreSQL', 'Docker', 'AWS'],
     description: 'Мы ищем опытного Python архитектора для разработки высоконагруженных систем. Работа с микросервисами, оптимизация производительности.',
+    fullDescription: `
+      <h4>О компании</h4>
+      <p>TechCorp Solutions — ведущая IT-компания, специализирующаяся на разработке высоконагруженных систем и облачных решений. Мы работаем с клиентами из различных отраслей: финтех, e-commerce, медиа и телекоммуникации.</p>
+      
+      <h4>Обязанности</h4>
+      <ul>
+        <li>Проектирование и разработка архитектуры высоконагруженных систем на Python</li>
+        <li>Создание микросервисной архитектуры с использованием FastAPI и Django</li>
+        <li>Оптимизация производительности приложений и баз данных</li>
+        <li>Работа с PostgreSQL, Redis, Elasticsearch</li>
+        <li>Настройка CI/CD процессов с использованием Docker и Kubernetes</li>
+        <li>Интеграция с облачными сервисами AWS</li>
+        <li>Code review и менторство junior разработчиков</li>
+        <li>Участие в планировании технических решений</li>
+      </ul>
+      
+      <h4>Требования</h4>
+      <ul>
+        <li>Опыт разработки на Python от 5 лет</li>
+        <li>Глубокие знания Django и FastAPI</li>
+        <li>Опыт работы с PostgreSQL, Redis</li>
+        <li>Знание Docker, Kubernetes</li>
+        <li>Опыт работы с AWS</li>
+        <li>Понимание принципов микросервисной архитектуры</li>
+        <li>Опыт оптимизации производительности</li>
+        <li>Знание алгоритмов и структур данных</li>
+        <li>Опыт работы в команде и менторства</li>
+      </ul>
+      
+      <h4>Условия работы</h4>
+      <ul>
+        <li>Удаленная работа с возможностью посещения офиса</li>
+        <li>Гибкий график работы</li>
+        <li>Конкурентная заработная плата</li>
+        <li>Медицинская страховка</li>
+        <li>Обучение и развитие за счет компании</li>
+        <li>Современное оборудование</li>
+        <li>Дружная команда профессионалов</li>
+      </ul>
+    `,
     status: 'Активна',
     updates: [
       { id: 1, text: 'Удаленка FastAPI', date: '12.09.2025 12:00' },
@@ -169,12 +233,14 @@ const vacancies = ref([
     ],
     employer: {
       name: 'TechCorp Solutions',
+      address: 'Москва, ул. Тверская, д. 15',
       rating: 4.2,
       email: 'hr@techcorp.ru',
       phone: '+7 (495) 123-45-67'
     },
     userRating: 0,
-    responseLeft: false
+    responseLeft: false,
+    showFullDescription: false
   },
   {
     id: 2,
@@ -188,18 +254,48 @@ const vacancies = ref([
     publishedDate: 'Вакансия опубликована 15.09.2025',
     skills: ['React', 'TypeScript', 'Redux', 'Node.js', 'GraphQL'],
     description: 'Разработка пользовательских интерфейсов для крупных корпоративных клиентов. Работа в команде из 8 разработчиков.',
+    fullDescription: `
+      <h4>О компании</h4>
+      <p>Digital Innovations — динамично развивающаяся компания, специализирующаяся на создании современных веб-приложений и мобильных решений. Мы работаем с клиентами из сферы финансов, здравоохранения и образования.</p>
+      
+      <h4>Обязанности</h4>
+      <ul>
+        <li>Разработка пользовательских интерфейсов на React и TypeScript</li>
+        <li>Создание переиспользуемых компонентов и библиотек</li>
+        <li>Интеграция с REST API и GraphQL</li>
+        <li>Оптимизация производительности фронтенд приложений</li>
+        <li>Работа с Redux для управления состоянием</li>
+        <li>Написание unit и integration тестов</li>
+        <li>Code review и участие в архитектурных решениях</li>
+        <li>Менторство junior разработчиков</li>
+      </ul>
+      
+      <h4>Требования</h4>
+      <ul>
+        <li>Опыт разработки на React от 3 лет</li>
+        <li>Глубокие знания TypeScript</li>
+        <li>Опыт работы с Redux, MobX или другими state management решениями</li>
+        <li>Знание Node.js и Express</li>
+        <li>Опыт работы с GraphQL</li>
+        <li>Знание современных инструментов сборки (Webpack, Vite)</li>
+        <li>Опыт написания тестов (Jest, React Testing Library)</li>
+        <li>Понимание принципов UX/UI дизайна</li>
+      </ul>
+    `,
     status: 'Активна',
     updates: [
       { id: 1, text: 'Добавлен TypeScript', date: '14.09.2025 15:30' }
     ],
     employer: {
       name: 'Digital Innovations',
+      address: 'Санкт-Петербург, Невский проспект, д. 28',
       rating: 4.5,
       email: 'jobs@digital.ru',
       phone: '+7 (812) 987-65-43'
     },
     userRating: 0,
-    responseLeft: false
+    responseLeft: false,
+    showFullDescription: false
   },
   {
     id: 3,
@@ -213,6 +309,36 @@ const vacancies = ref([
     publishedDate: 'Вакансия опубликована 14.09.2025',
     skills: ['Kubernetes', 'Docker', 'AWS', 'Terraform', 'Jenkins', 'Python'],
     description: 'Настройка и поддержка CI/CD процессов, автоматизация деплоя, мониторинг инфраструктуры.',
+    fullDescription: `
+      <h4>О компании</h4>
+      <p>CloudTech Systems — компания, специализирующаяся на облачных технологиях и DevOps решениях. Мы помогаем клиентам переходить в облако и оптимизировать их инфраструктуру.</p>
+      
+      <h4>Обязанности</h4>
+      <ul>
+        <li>Настройка и поддержка CI/CD процессов с использованием Jenkins, GitLab CI</li>
+        <li>Управление Kubernetes кластерами</li>
+        <li>Автоматизация деплоя приложений</li>
+        <li>Настройка мониторинга инфраструктуры (Prometheus, Grafana)</li>
+        <li>Работа с Docker и контейнеризацией</li>
+        <li>Управление облачной инфраструктурой AWS</li>
+        <li>Написание Infrastructure as Code с использованием Terraform</li>
+        <li>Настройка логирования и алертинга</li>
+        <li>Оптимизация производительности и стоимости инфраструктуры</li>
+      </ul>
+      
+      <h4>Требования</h4>
+      <ul>
+        <li>Опыт работы в DevOps от 4 лет</li>
+        <li>Глубокие знания Kubernetes</li>
+        <li>Опыт работы с Docker</li>
+        <li>Знание AWS (EC2, S3, RDS, Lambda, CloudFormation)</li>
+        <li>Опыт работы с Terraform</li>
+        <li>Знание Jenkins, GitLab CI или других CI/CD систем</li>
+        <li>Опыт настройки мониторинга (Prometheus, Grafana, ELK)</li>
+        <li>Знание Python или других языков программирования</li>
+        <li>Понимание принципов безопасности в облаке</li>
+      </ul>
+    `,
     status: 'Активна',
     updates: [
       { id: 1, text: 'Обновлен Kubernetes', date: '13.09.2025 10:15' },
@@ -220,6 +346,7 @@ const vacancies = ref([
     ],
     employer: {
       name: 'CloudTech Systems',
+      address: 'Москва, ул. Арбат, д. 42',
       rating: 4.0,
       email: 'careers@cloudtech.com',
       phone: '+7 (495) 555-12-34'
@@ -256,6 +383,13 @@ const archiveVacancy = (vacancyId) => {
   const index = vacancies.value.findIndex(v => v.id === vacancyId)
   if (index > -1) {
     vacancies.value.splice(index, 1)
+  }
+}
+
+const toggleFullDescription = (vacancyId) => {
+  const vacancy = vacancies.value.find(v => v.id === vacancyId)
+  if (vacancy) {
+    vacancy.showFullDescription = !vacancy.showFullDescription
   }
 }
 </script>
@@ -405,6 +539,16 @@ const archiveVacancy = (vacancyId) => {
   color: var(--text-color-secondary);
 }
 
+.description-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.description-toggle-btn :deep(.p-button-icon) {
+  order: 2;
+}
+
 .status-section {
   margin-bottom: 1rem;
 }
@@ -435,9 +579,15 @@ const archiveVacancy = (vacancyId) => {
 }
 
 .employer-name {
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 0.25rem 0;
   font-weight: 600;
   color: var(--text-color);
+}
+
+.employer-address {
+  margin: 0 0 0.5rem 0;
+  font-size: 0.9rem;
+  color: var(--text-color-secondary);
 }
 
 .employer-rating {
@@ -491,6 +641,62 @@ const archiveVacancy = (vacancyId) => {
 
 .archive-btn {
   transition: all 0.2s;
+}
+
+.full-description {
+  margin-top: 2rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--surface-border);
+}
+
+.description-header {
+  margin-bottom: 1.5rem;
+}
+
+.description-header h3 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.description-content {
+  margin-bottom: 2rem;
+  line-height: 1.6;
+  color: var(--text-color);
+}
+
+.description-content h4 {
+  margin: 1.5rem 0 0.75rem 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--primary-color);
+}
+
+.description-content h4:first-child {
+  margin-top: 0;
+}
+
+.description-content p {
+  margin: 0 0 1rem 0;
+  color: var(--text-color-secondary);
+}
+
+.description-content ul {
+  margin: 0 0 1rem 0;
+  padding-left: 1.5rem;
+  color: var(--text-color-secondary);
+}
+
+.description-content li {
+  margin-bottom: 0.5rem;
+}
+
+.description-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: 1rem;
+  border-top: 1px solid var(--surface-border);
 }
 
 @media (max-width: 1200px) {
