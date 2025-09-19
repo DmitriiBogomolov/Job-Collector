@@ -7,8 +7,9 @@
       </div>
     </div>
 
-    <div class="vacancies-list">
-      <Card v-for="vacancy in vacancies" :key="vacancy.id" class="vacancy-card">
+    <div class="content-layout">
+      <div class="vacancies-list">
+        <Card v-for="vacancy in vacancies" :key="vacancy.id" class="vacancy-card">
         <template #content>
           <div class="vacancy-content">
             <!-- Блок 1: Основная информация о вакансии -->
@@ -160,6 +161,106 @@
           </div>
         </template>
       </Card>
+      </div>
+
+      <!-- Панель фильтров -->
+      <div class="filters-panel">
+        <Card>
+          <template #title>
+            <div class="flex align-items-center">
+              <i class="pi pi-filter mr-2"></i>
+              Фильтры
+            </div>
+          </template>
+          <template #content>
+            <!-- 1. Поиск -->
+            <div class="filter-section">
+              <h4>Поиск</h4>
+              <div class="filter-content">
+                <InputText 
+                  v-model="filters.searchText" 
+                  placeholder="Введите текст для поиска..."
+                  class="w-full mb-3"
+                />
+                <div class="checkbox-group">
+                  <div class="field-checkbox">
+                    <Checkbox 
+                      v-model="filters.searchInTitle" 
+                      inputId="search-title"
+                      binary
+                    />
+                    <label for="search-title">в названии</label>
+                  </div>
+                  <div class="field-checkbox">
+                    <Checkbox 
+                      v-model="filters.searchInDescription" 
+                      inputId="search-description"
+                      binary
+                    />
+                    <label for="search-description">в описании</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Задача -->
+            <div class="filter-section">
+              <h4>Задача</h4>
+              <div class="filter-content">
+                <Dropdown 
+                  v-model="filters.selectedTask" 
+                  :options="taskOptions"
+                  optionLabel="label"
+                  optionValue="value"
+                  placeholder="Выберите задачу"
+                  class="w-full mb-3"
+                />
+                <div class="field-checkbox">
+                  <Checkbox 
+                    v-model="filters.showWithResponse" 
+                    inputId="show-response"
+                    binary
+                  />
+                  <label for="show-response">показывать вакансии с откликом</label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Статус вакансии -->
+            <div class="filter-section">
+              <h4>Статус вакансии</h4>
+              <div class="filter-content">
+                <div class="checkbox-group">
+                  <div class="field-checkbox">
+                    <Checkbox 
+                      v-model="filters.statusActive" 
+                      inputId="status-active"
+                      binary
+                    />
+                    <label for="status-active">Активна</label>
+                  </div>
+                  <div class="field-checkbox">
+                    <Checkbox 
+                      v-model="filters.statusOutdated" 
+                      inputId="status-outdated"
+                      binary
+                    />
+                    <label for="status-outdated">Устарела</label>
+                  </div>
+                  <div class="field-checkbox">
+                    <Checkbox 
+                      v-model="filters.statusArchived" 
+                      inputId="status-archived"
+                      binary
+                    />
+                    <label for="status-archived">В архиве</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </template>
+        </Card>
+      </div>
     </div>
   </div>
 </template>
@@ -171,6 +272,30 @@ import Button from 'primevue/button'
 import Chip from 'primevue/chip'
 import Tag from 'primevue/tag'
 import Rating from 'primevue/rating'
+import InputText from 'primevue/inputtext'
+import Checkbox from 'primevue/checkbox'
+import Dropdown from 'primevue/dropdown'
+
+// Filter data
+const filters = ref({
+  searchText: '',
+  searchInTitle: true,
+  searchInDescription: true,
+  selectedTask: 'fastapi',
+  showWithResponse: true,
+  statusActive: true,
+  statusOutdated: false,
+  statusArchived: false
+})
+
+// Task options for dropdown
+const taskOptions = ref([
+  { label: 'Удаленка FastAPI', value: 'fastapi' },
+  { label: 'Удаленка Django', value: 'django' },
+  { label: 'React разработка', value: 'react' },
+  { label: 'DevOps задачи', value: 'devops' },
+  { label: 'Все задачи', value: 'all' }
+])
 
 // Sample data for vacancies
 const vacancies = ref([
@@ -396,8 +521,15 @@ const toggleFullDescription = (vacancyId) => {
 
 <style scoped>
 .vacancies-page {
-  max-width: 1400px;
+  max-width: 1600px;
   margin: 0 auto;
+}
+
+.content-layout {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  gap: 2rem;
+  align-items: start;
 }
 
 .page-header {
@@ -699,7 +831,66 @@ const toggleFullDescription = (vacancyId) => {
   border-top: 1px solid var(--surface-border);
 }
 
+.filters-panel {
+  position: sticky;
+  top: 2rem;
+}
+
+.filter-section {
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.filter-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.filter-section h4 {
+  margin: 0 0 1rem 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-color);
+}
+
+.filter-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.field-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field-checkbox label {
+  font-size: 0.9rem;
+  color: var(--text-color);
+  cursor: pointer;
+  margin: 0;
+}
+
 @media (max-width: 1200px) {
+  .content-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .filters-panel {
+    position: static;
+    order: -1;
+  }
+  
   .vacancy-content {
     grid-template-columns: 1fr 1fr;
     gap: 1rem;
@@ -729,6 +920,10 @@ const toggleFullDescription = (vacancyId) => {
   .header-actions {
     width: 100%;
     justify-content: flex-start;
+  }
+  
+  .content-layout {
+    gap: 1rem;
   }
 }
 </style>
