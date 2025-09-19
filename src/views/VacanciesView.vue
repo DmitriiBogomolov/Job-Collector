@@ -9,6 +9,22 @@
 
     <div class="content-layout">
       <div class="vacancies-list">
+        <!-- Сортировка -->
+        <div class="sorting-section">
+          <div class="sorting-controls">
+            <label for="sort-select" class="sorting-label">Сортировка:</label>
+            <Dropdown 
+              v-model="selectedSort" 
+              :options="sortOptions"
+              optionLabel="label"
+              optionValue="value"
+              placeholder="Выберите сортировку"
+              id="sort-select"
+              class="sort-dropdown"
+            />
+          </div>
+        </div>
+
         <Card v-for="vacancy in vacancies" :key="vacancy.id" class="vacancy-card">
         <template #content>
           <div class="vacancy-content">
@@ -297,6 +313,14 @@ const taskOptions = ref([
   { label: 'Все задачи', value: 'all' }
 ])
 
+// Sorting options
+const selectedSort = ref('relevance')
+const sortOptions = ref([
+  { label: 'По релевантности', value: 'relevance' },
+  { label: 'По оценке', value: 'rating' },
+  { label: 'По зарплате', value: 'salary' }
+])
+
 // Sample data for vacancies
 const vacancies = ref([
   {
@@ -557,6 +581,31 @@ const toggleFullDescription = (vacancyId) => {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
+}
+
+.sorting-section {
+  margin-bottom: 1rem;
+  padding: 1rem;
+  background: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--border-radius);
+}
+
+.sorting-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sorting-label {
+  font-weight: 600;
+  color: var(--text-color);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sort-dropdown {
+  min-width: 200px;
 }
 
 .vacancy-card {
@@ -924,6 +973,17 @@ const toggleFullDescription = (vacancyId) => {
   
   .content-layout {
     gap: 1rem;
+  }
+  
+  .sorting-controls {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .sort-dropdown {
+    width: 100%;
+    min-width: auto;
   }
 }
 </style>
